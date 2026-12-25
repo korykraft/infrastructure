@@ -2,7 +2,7 @@
 # Restore service data from a backup made by scripts/backup.sh.
 # This REPLACES the current data of the service you name.
 #
-#   scripts/restore.sh <backup dir> <env|kan|penpot|mem0|vaultwarden|forgejo|dashboard|all> --yes
+#   scripts/restore.sh <backup dir> <env|penpot|mem0|vaultwarden|forgejo|dashboard|all> --yes
 #
 # On a fresh VM: restore `env` first, start the stacks, then restore `all`.
 set -euo pipefail
@@ -30,14 +30,6 @@ untar_into() {
 restore_env() {
   need env.tar.gz
   tar -xzf "$SRC/env.tar.gz" -C "$DOCKER_DIR"
-}
-
-restore_kan() {
-  need kan/kan_db.sql.gz
-  compose kan up -d postgres
-  compose kan stop web
-  psql_load kan-db kan kan_db "$SRC/kan/kan_db.sql.gz"
-  compose kan up -d
 }
 
 restore_penpot() {
@@ -92,7 +84,7 @@ restore_dashboard() {
 }
 
 case "$WHAT" in
-  env|kan|penpot|mem0|vaultwarden|forgejo|dashboard) "restore_$WHAT"; log "$WHAT restored" ;;
-  all) for s in kan penpot mem0 vaultwarden forgejo dashboard; do "restore_$s"; log "$s restored"; done ;;
+  env|penpot|mem0|vaultwarden|forgejo|dashboard) "restore_$WHAT"; log "$WHAT restored" ;;
+  all) for s in penpot mem0 vaultwarden forgejo dashboard; do "restore_$s"; log "$s restored"; done ;;
   *) usage ;;
 esac

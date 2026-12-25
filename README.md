@@ -12,7 +12,8 @@ Everything needed to run and rebuild my self-hosted services.
 | Remote | `git@github.com:korykraft/infrastructure.git` |
 
 **Start here: http://192.168.1.84:3005** is the dashboard, with live status of
-every service, the last backup, and bookmarks.
+every service, the last backup, and bookmarks. The plan to make it a dashboard
+for all work (K2V Labs, pic2book) is in `docs/work-dashboard-plan.md`.
 
 ## Layout
 
@@ -20,7 +21,8 @@ every service, the last backup, and bookmarks.
 docker/     One folder per stack, each with a plain docker-compose.yml.
 ansible/    Host setup, plus one `stacks` role that links ~/docker, writes
             .env files from the vault, starts stacks and installs backup timers.
-scripts/    backup.sh, restore.sh, kan-backup.sh (all run on the VM)
+docs/       Plans
+scripts/    backup.sh, restore.sh (both run on the VM)
 systemd/    User timers installed on the VM for the backups
 mac/        Script and launchd job that pull the backups to the Mac
 ```
@@ -40,7 +42,6 @@ Rules that keep this working:
 | Stack | URL | State | Backed up | Notes |
 | --- | --- | --- | --- | --- |
 | vaultwarden | http://192.168.1.84:8088 | running | yes | Password manager |
-| kan | http://192.168.1.84:3006 | running | yes | Pinned to 0.6.0 |
 | penpot | http://192.168.1.84:9001 | running | yes | Mail catcher on :8025 |
 | mem0 | http://192.168.1.84:8888, dashboard :3001 | running | yes | Agent memory, uses Ollama. See below |
 | ollama | http://192.168.1.84:11434 | running | no | Local models, CPU only. Models re-download on rebuild |
@@ -55,6 +56,11 @@ Rules that keep this working:
 Not managed here and not backed up: the projects under `~/workspace`
 (`personal-finance` on :8000, `mogg` Postgres on :5433, `fama`), Hermes, and
 Syncthing (installed but stopped; its role is commented out in `site.yml`).
+
+The self-hosted Kan server (port 3006) was retired on 25 December 2026; boards
+now live in Kan Board, an app on the Mac. Its last database snapshot is the
+newest commit in `~/backups/kan` on the VM, and its database is still in the
+Docker volume `kan_kan_postgres_data` until that is deleted.
 
 ## Dashboard
 
@@ -114,7 +120,7 @@ through its OpenAI-compatible API, so nothing leaves the VM.
 Change a stack on the VM, then commit:
 
 ```bash
-cd ~/docker/kan && docker compose up -d
+cd ~/docker/penpot && docker compose up -d
 cd ~/workspace/infrastructure && git add -A docker && git commit
 ```
 
@@ -133,20 +139,17 @@ just play --tags base      # one host role
 
 ## Backups
 
-Two timers run on the VM as systemd user units. Both catch up at next boot if
+A timer runs on the VM as a systemd user unit. It catches up at next boot if
 the VM was off.
 
 | When | What | Where |
 | --- | --- | --- |
-| 03:15 | `scripts/kan-backup.sh`: Kan database as plain SQL, committed to git when it changed. Gives a diffable history of the boards | `~/backups/kan` |
-| 03:30 | `scripts/backup.sh`: Vaultwarden, Kan, Penpot, mem0 and Forgejo data, dashboard bookmarks, plus every stack's `.env`. Keeps the last 14 | `~/backups/homelab/<date>` |
+| 03:30 | `scripts/backup.sh`: Vaultwarden, Penpot, mem0 and Forgejo data, dashboard bookmarks, plus every stack's `.env`. Keeps the last 14 | `~/backups/homelab/<date>` |
 
 ```bash
 just backup                                  # back up now
-just kan-backup                              # Kan snapshot now
-systemctl --user list-timers '*backup*'      # next runs
+systemctl --user list-timers '*backup*'      # next run
 systemctl --user status homelab-backup       # last result
-git -C ~/backups/kan log --stat              # Kan history
 ```
 
 What each backup folder contains:
@@ -154,7 +157,6 @@ What each backup folder contains:
 ```text
 env.tar.gz                  every stack's .env
 vaultwarden/data.tar.gz     data folder with a consistent copy of the database
-kan/kan_db.sql.gz
 penpot/penpot.sql.gz        database
 penpot/assets.tar.gz        uploaded files
 mem0/*.sql.gz, history.tar.gz
@@ -189,13 +191,10 @@ launchctl load ~/Library/LaunchAgents/com.homelab.pull-backups.plist
 On the VM. This replaces that service's current data.
 
 ```bash
-scripts/restore.sh ~/backups/homelab/latest kan --yes
+scripts/restore.sh ~/backups/homelab/latest penpot --yes
 ```
 
-Services: `kan`, `penpot`, `mem0`, `vaultwarden`, `forgejo`, `dashboard`, `env`, or `all`.
-
-To roll Kan back to an older board state instead, follow
-`~/backups/kan/README.md`.
+Services: `penpot`, `mem0`, `vaultwarden`, `forgejo`, `dashboard`, `env`, or `all`.
 
 ## Rebuild the VM from nothing
 
@@ -242,7 +241,7 @@ projects under `~/workspace`, Hermes config, and Syncthing pairing.
 
 - `ansible/group_vars/all/vault.yml` is encrypted; `just play` asks for the
   vault password. It holds the mem0, searxng and Stripe values.
-- Kan, Penpot and the root `stripe` stack have `.env` files that exist only on
+- Penpot and the root `stripe` stack have `.env` files that exist only on
   the VM and in the backups (`env.tar.gz`).
 - Keep the vault password and the Vaultwarden master password somewhere that
   is not this VM.

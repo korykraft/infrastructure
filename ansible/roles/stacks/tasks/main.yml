@@ -98,8 +98,6 @@
     group: "{{ server_user }}"
     mode: "0644"
   loop:
-    - kan-backup.service
-    - kan-backup.timer
     - homelab-backup.service
     - homelab-backup.timer
 
@@ -120,7 +118,6 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ getent_passwd[server_user][1] }}"
   loop:
-    - kan-backup.timer
     - homelab-backup.timer
 
 - name: Test Stripe forward target connectivity

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Run on the Mac. Mirrors the VM's ~/backups (service data backups and the Kan
-# snapshot repo) to this Mac, which is the copy that survives losing the VM.
+# Run on the Mac. Mirrors the VM's ~/backups (service data backups, and the
+# snapshot repo of the retired Kan server) to this Mac, which is the copy that survives losing the VM.
 set -euo pipefail
 
 VM="${HOMELAB_VM:-kory@192.168.1.84}"

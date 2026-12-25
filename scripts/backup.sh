@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up the data of the services that matter (vaultwarden, kan, penpot, mem0,
+# Back up the data of the services that matter (vaultwarden, penpot, mem0,
 # forgejo), the dashboard's bookmarks, and every stack's .env into one dated folder under ~/backups/homelab.
 # The Mac pulls ~/backups with mac/pull-backups.sh, which is the off-VM copy.
 #
@@ -39,11 +39,6 @@ tar_path() {
   local src="$1" out="$2"; shift 2
   docker run --rm -v "$src":/src:ro "$HELPER_IMAGE" tar -czf - -C /src "$@" . > "$out" || return 1
   gzip -t "$out"
-}
-
-backup_kan() {
-  mkdir -p "$work/kan"
-  pg_dump_to kan-db kan kan_db "$work/kan/kan_db.sql.gz"
 }
 
 backup_penpot() {
@@ -103,7 +98,7 @@ backup_env() {
       | tar -czf "$work/env.tar.gz" --null -T - )
 }
 
-for service in env kan penpot mem0 vaultwarden forgejo dashboard; do
+for service in env penpot mem0 vaultwarden forgejo dashboard; do
   if "backup_$service"; then
     log "$service ok"
   else

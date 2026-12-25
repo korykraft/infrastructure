@@ -8,7 +8,6 @@ infra_repo_dir: "/home/{{ server_user }}/workspace/infrastructure"
 stacks_running:
   - dashboard
   - dockge
-  - kan
   - mcp-excalidraw
   - mem0
   - ollama
@@ -28,9 +27,6 @@ stacks_env:
   - stack: searxng
     template: searxng.env.j2
     needs: [searxng_secret_key]
-  - stack: kan
-    template: kan.env.j2
-    needs: [kan_better_auth_secret, kan_postgres_password]
   - stack: penpot
     template: penpot.env.j2
     needs: [penpot_secret_key, penpot_database_password]
@@ -56,5 +52,3 @@ mem0_telemetry: "false"
 mem0_openai_base_url: "http://host.docker.internal:11434/v1"
 mem0_llm_model: "qwen2.5:3b"
 mem0_embedder_model: "nomic-embed-text"
-
-kan_base_url: "http://kan"

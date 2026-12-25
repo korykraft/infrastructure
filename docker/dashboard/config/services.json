@@ -3,7 +3,6 @@
   "link_host": "192.168.1.84",
   "services": {
     "vaultwarden":    { "name": "Vaultwarden",  "about": "Passwords",                 "port": 8088, "path": "/alive", "open": "/" },
-    "kan":            { "name": "Kan",          "about": "Boards",                    "port": 3006 },
     "penpot":         { "name": "Penpot",       "about": "Design",                    "port": 9001 },
     "mem0":           { "name": "mem0",         "about": "Agent memory, uses Ollama", "port": 8888, "path": "/docs", "open_port": 3001 },
     "ollama":         { "name": "Ollama",       "about": "Local models, CPU only",    "port": 11434, "path": "/api/version" },
